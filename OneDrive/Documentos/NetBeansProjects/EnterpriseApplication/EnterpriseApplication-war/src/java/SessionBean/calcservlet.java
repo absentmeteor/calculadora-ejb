@@ -1,0 +1,121 @@
+
+package SessionBean;
+
+import jakarta.ejb.EJB;
+import java.io.IOException;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+/**
+ *
+ * @author Santiago Parra
+ */
+public class calcservlet extends HttpServlet {
+
+      @EJB
+      private calcbeanLocal calcbean;
+    /**
+     * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
+     * methods.
+     *
+     * @param request servlet request
+     * @param response servlet response
+     * @throws ServletException if a servlet-specific error occurs
+     * @throws IOException if an I/O error occurs
+     */
+    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        response.setContentType("text/html;charset=UTF-8");
+        int num1 = Integer.parseInt(request.getParameter("num1"));
+        String operacion = request.getParameter("operacion");
+        int resultado = 0;
+
+    if(operacion.equals("cuadrado")){
+        resultado = calcbean.cuadrado(num1);
+    }else{
+        
+         String num2Str = request.getParameter("num2");
+
+        if(num2Str == null || num2Str.isEmpty()){
+            request.setAttribute("resultado", "Debe ingresar el segundo número");
+            request.getRequestDispatcher("calcjsp.jsp").forward(request, response);
+            return;
+        }
+        
+        int num2 = Integer.parseInt(request.getParameter("num2"));
+        switch(operacion){
+
+            case "sumar":
+                resultado = calcbean.addition(num1, num2);
+                break;
+
+            case "restar":
+                resultado = calcbean.subtraction(num1, num2);
+                break;
+
+            case "multiplicar":
+                resultado = calcbean.multiplication(num1, num2);
+                break;
+
+            case "dividir":
+                 if(num2 == 0){
+                    request.setAttribute("resultado", "No se puede dividir por cero");
+                    request.getRequestDispatcher("calcjsp.jsp").forward(request, response);
+                    return;
+                }
+                resultado = calcbean.division(num1, num2);
+                break;
+
+            case "modulo":
+                resultado = calcbean.modulo(num1, num2);
+                break;
+        }
+    }
+
+    request.setAttribute("resultado", resultado);
+
+    request.getRequestDispatcher("calcjsp.jsp").forward(request, response);
+    }
+
+    // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
+    /**
+     * Handles the HTTP <code>GET</code> method.
+     *
+     * @param request servlet request
+     * @param response servlet response
+     * @throws ServletException if a servlet-specific error occurs
+     * @throws IOException if an I/O error occurs
+     */
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        processRequest(request, response);
+    }
+
+    /**
+     * Handles the HTTP <code>POST</code> method.
+     *
+     * @param request servlet request
+     * @param response servlet response
+     * @throws ServletException if a servlet-specific error occurs
+     * @throws IOException if an I/O error occurs
+     */
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        processRequest(request, response);
+    }
+
+    /**
+     * Returns a short description of the servlet.
+     *
+     * @return a String containing servlet description
+     */
+    @Override
+    public String getServletInfo() {
+        return "Short description";
+    }// </editor-fold>
+
+}
